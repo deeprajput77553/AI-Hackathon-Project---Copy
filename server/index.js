@@ -3,6 +3,7 @@ const cors = require("cors");
 require("dotenv").config();
 
 require("./db");
+const response = await axios.post("http://127.0.0.1:8000/predict", { topic });
 
 
 const studyRoute = require("./routes/study");
