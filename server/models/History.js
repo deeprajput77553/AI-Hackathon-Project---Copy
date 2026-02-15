@@ -1,10 +1,9 @@
 const mongoose = require("mongoose");
 
 const HistorySchema = new mongoose.Schema({
-  topic: { type: String, required: true },
-  notes: { type: String, required: true },
-  category: { type: String, default: "General" }, // NEW
-  createdAt: { type: Date, default: Date.now }
-});
+  topic: String,
+  notes: String,
+  category: String
+}, { timestamps: true });
 
 module.exports = mongoose.model("History", HistorySchema);

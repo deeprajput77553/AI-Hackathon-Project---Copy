@@ -1,4 +1,3 @@
-# ai_service/code_api.py
 from fastapi import FastAPI
 from pydantic import BaseModel
 
@@ -10,7 +9,4 @@ class CodeRequest(BaseModel):
 
 @app.post("/code")
 def generate_code(req: CodeRequest):
-    topic = req.topic
-    language = req.language
-    # Replace this with your real AI model or logic
-    return {"code": f"# Example {language} code for {topic}\nprint('Hello World')"}
+    return {"code": f"# {req.language} code for {req.topic}\nprint('Hello World')"}

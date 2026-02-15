@@ -97,17 +97,17 @@ function App() {
     if (!topic) return alert("Enter a topic first!");
     setCodeLoading(true);
     try {
-  const response = await fetch("http://localhost:5000/api/code", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ topic, language })
-  });
-  const data = await response.json();
-  setCodeSnippet(data.code);
-} catch (err) {  // <-- error was reported here
-  console.log(err);
-  alert("Error generating code snippet");
-}
+      const response = await fetch("http://localhost:5000/api/study/code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic, language })
+      });
+      const data = await response.json();
+      setCodeSnippet(data.code);
+    } catch (err) {
+      console.log(err);
+      alert("Error generating code snippet");
+    }
     setCodeLoading(false);
   };
 

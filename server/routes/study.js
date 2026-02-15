@@ -2,30 +2,28 @@ const express = require("express");
 const router = express.Router();
 const axios = require("axios");
 const PDFDocument = require("pdfkit");
-const History = require("../models/History"); // your model
+const History = require("../models/History");
 
-// ---------------- AI Notes Generation ----------------
+// ---------------- Generate Study Notes ----------------
 router.post("/study", async (req, res) => {
   try {
-    const { topic, category } = req.body; // GET CATEGORY FROM FRONTEND
+    const { topic, category } = req.body;
 
-    // Call Python AI service
     const response = await axios.post("http://127.0.0.1:8000/predict", { topic });
     const notes = response.data.result;
 
-    // Save to MongoDB with category
-    const newEntry = new History({ topic, notes, category }); // ADD CATEGORY
+    const newEntry = new History({ topic, notes, category });
     await newEntry.save();
 
     res.json({ result: notes });
 
   } catch (err) {
     console.log(err);
-    res.status(500).json({ error: "AI Service or DB Error" });
+    res.status(500).json({ error: "AI Notes Error" });
   }
 });
 
-// ---------------- PDF Export ----------------
+// ---------------- PDF ----------------
 router.post("/study/pdf", async (req, res) => {
   try {
     const { topic, notes } = req.body;
@@ -43,36 +41,34 @@ router.post("/study/pdf", async (req, res) => {
     doc.end();
 
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ error: "PDF Generation Error" });
+    res.status(500).json({ error: "PDF Error" });
   }
 });
 
-// ---------------- Fetch History ----------------
+// ---------------- History ----------------
 router.get("/history", async (req, res) => {
   try {
     const allHistory = await History.find().sort({ createdAt: -1 });
-    res.json(allHistory); // now includes category
-    
+    res.json(allHistory);
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ error: "Could not fetch history" });
+    res.status(500).json({ error: "History Error" });
   }
 });
+
 // ---------------- AI Code Generation ----------------
 router.post("/study/code", async (req, res) => {
   try {
     const { topic, language } = req.body;
 
-    const response = await axios.post("http://127.0.0.1:8001/code", { topic, language });
-    
-    res.json({ code: response.data.code });
+    // Call Python AI service for code
+    const response = await axios.post("http://127.0.0.1:8000/code", { topic, language });
+    const code = response.data.result;
+
+    res.json({ code });
+
   } catch (err) {
     console.log(err);
-    res.status(500).json({ error: "Code AI Service Error" });
+    res.status(500).json({ error: "Code Generation Error" });
   }
 });
-
-
-
 module.exports = router;
