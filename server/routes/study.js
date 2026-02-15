@@ -1,6 +1,5 @@
 const express = require("express");
 const router = express.Router();
-const axios = require("axios");
 const PDFDocument = require("pdfkit");
 const History = require("../models/History");
 
@@ -9,8 +8,20 @@ router.post("/study", async (req, res) => {
   try {
     const { topic, category } = req.body;
 
-    const response = await axios.post("http://127.0.0.1:8000/predict", { topic });
-    const notes = response.data.result;
+    const response = await fetch("http://localhost:11434/api/generate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "deepseek-coder:6.7b",
+        prompt: `Generate detailed beginner-friendly study notes on: ${topic}`,
+        stream: false
+      })
+    });
+
+    const data = await response.json();
+    const notes = data.response;
 
     const newEntry = new History({ topic, notes, category });
     await newEntry.save();
@@ -60,15 +71,25 @@ router.post("/study/code", async (req, res) => {
   try {
     const { topic, language } = req.body;
 
-    // Call Python AI service for code
-    const response = await axios.post("http://127.0.0.1:8000/code", { topic, language });
-    const code = response.data.result;
+    const response = await fetch("http://localhost:11434/api/generate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "deepseek-coder:6.7b",
+        prompt: `Write ${language} code for: ${topic}`,
+        stream: false
+      })
+    });
 
-    res.json({ code });
+    const data = await response.json();
+    res.json({ code: data.response });
 
   } catch (err) {
     console.log(err);
     res.status(500).json({ error: "Code Generation Error" });
   }
 });
+
 module.exports = router;
