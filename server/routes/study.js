@@ -13,7 +13,12 @@ router.post("/study", async (req, res) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "llama3",
-        prompt: `Generate detailed beginner-friendly study notes on: ${topic}`,
+       prompt: `
+Write concise beginner-friendly study notes on: ${topic}.
+Only include key points.
+Do NOT include long explanations, stories, or extra commentary.
+Use bullet points if necessary.
+        `,
         stream: false
       })
     });
@@ -81,17 +86,23 @@ router.post("/study/code", async (req, res) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "llama3",
-        prompt: `Write ${language} code for: ${topic}`,
+        prompt: `
+Write ONLY the ${language} code for the following task: ${topic}.
+Do NOT include any explanations, text, greetings, comments outside the code, or alternative solutions.
+Only output the code as it should be written.
+You may include inline comments INSIDE the code if necessary.
+Wrap the code in a single set of triple backticks.
+        `,
         stream: false
       })
     });
 
     const data = await response.json();
     res.json({ code: data.response });
+
   } catch (err) {
     console.log(err);
     res.status(500).json({ error: "Code Generation Error" });
   }
 });
-
 module.exports = router;
