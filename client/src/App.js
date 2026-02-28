@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import "./App.css";
 
 function App() {
   const [topic, setTopic] = useState("");
@@ -10,11 +11,11 @@ function App() {
   const [filterCategory, setFilterCategory] = useState("");
 
   const [language, setLanguage] = useState("Python");
+  const [codeInput, setCodeInput] = useState("");
   const [codeSnippet, setCodeSnippet] = useState("");
   const [codeLoading, setCodeLoading] = useState(false);
-  const [codeInput, setCodeInput] = useState(""); // New input for code generation
 
-  // Fetch history from backend
+  // --- Fetch history ---
   const fetchHistory = async () => {
     try {
       const response = await fetch("http://localhost:5000/api/history");
@@ -29,7 +30,7 @@ function App() {
     fetchHistory();
   }, []);
 
-  // Generate study notes
+  // --- Generate notes ---
   const generateNotes = async () => {
     if (!topic) return alert("Enter a topic first!");
     setLoading(true);
@@ -37,21 +38,26 @@ function App() {
     const response = await fetch("http://localhost:5000/api/study", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ topic, category })
+      body: JSON.stringify({ topic, category }),
     });
 
     const data = await response.json();
-    setResult(data.result);
+    // Highlight headings in notes
+    const styledNotes = data.result.replace(
+      /^(.*?):/gm,
+      '<span class="notes-heading">$1:</span>'
+    );
+    setResult(styledNotes);
     fetchHistory();
     setLoading(false);
   };
 
-  // Download PDF
+  // --- Download PDF ---
   const downloadPDF = async (pdfTopic = topic, pdfNotes = result) => {
     const response = await fetch("http://localhost:5000/api/study/pdf", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ topic: pdfTopic, notes: pdfNotes })
+      body: JSON.stringify({ topic: pdfTopic, notes: pdfNotes }),
     });
 
     const blob = await response.blob();
@@ -64,7 +70,7 @@ function App() {
     link.parentNode.removeChild(link);
   };
 
-  // Load notes from history
+  // --- Load notes from history ---
   const handleHistoryClick = async (pastTopic) => {
     setTopic(pastTopic);
     setLoading(true);
@@ -72,181 +78,156 @@ function App() {
     const response = await fetch("http://localhost:5000/api/study", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ topic: pastTopic })
+      body: JSON.stringify({ topic: pastTopic }),
     });
 
     const data = await response.json();
-    setResult(data.result);
+    const styledNotes = data.result.replace(
+      /^(.*?):/gm,
+      '<span class="notes-heading">$1:</span>'
+    );
+    setResult(styledNotes);
     setCodeSnippet("");
     setLoading(false);
   };
 
-  // Delete a history item
+  // --- Delete history item ---
   const deleteHistoryItem = async (id) => {
     try {
       await fetch(`http://localhost:5000/api/history/${id}`, {
-        method: "DELETE"
+        method: "DELETE",
       });
-      fetchHistory(); // Refresh after deletion
+      fetchHistory();
     } catch (err) {
       console.log("Error deleting history:", err);
     }
   };
 
-  // Generate code snippet
+  // --- Generate code ---
   const generateCodeSnippet = async () => {
-    const input = codeInput || topic; // Use codeInput if provided
+    const input = codeInput || topic;
     if (!input) return alert("Enter a topic or code input first!");
     setCodeLoading(true);
 
     const response = await fetch("http://localhost:5000/api/study/code", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ topic: input, language })
+      body: JSON.stringify({ topic: input, language }),
     });
 
     const data = await response.json();
-    setCodeSnippet(data.code);
+    // Style code output: comments green, keywords blue
+    let styledCode = data.code
+      .replace(/(\/\/.*)/g, '<span class="code-comment">$1</span>')
+      .replace(/(function|const|let|var|if|return|for|while|class|import)/g, '<span class="code-keyword">$1</span>');
+
+    setCodeSnippet(styledCode);
     setCodeLoading(false);
   };
 
-  // Filter history
-  const filteredHistory = history.filter(item =>
-    item.topic.toLowerCase().includes(search.toLowerCase()) &&
-    (filterCategory === "" || item.category === filterCategory)
+  // --- Filtered history ---
+  const filteredHistory = history.filter(
+    (item) =>
+      item.topic.toLowerCase().includes(search.toLowerCase()) &&
+      (filterCategory === "" || item.category.toLowerCase().includes(filterCategory.toLowerCase()))
   );
 
   return (
-    <div style={{ textAlign: "center", marginTop: "50px" }}>
+    <div className="app-container">
       <h1>AI Study Notes Generator</h1>
 
-      {/* Topic Input */}
+      {/* ----- Topic Input ----- */}
       <input
         placeholder="Enter Topic"
         value={topic}
         onChange={(e) => setTopic(e.target.value)}
       />
-      <br /><br />
+      <input
+        placeholder="Enter Category"
+        value={category}
+        onChange={(e) => setCategory(e.target.value)}
+      />
 
-      {/* Category Select */}
-      <select value={category} onChange={(e) => setCategory(e.target.value)}>
-        <option value="">Select Category</option>
-        <option value="Programming">Programming</option>
-        <option value="Math">Math</option>
-        <option value="Science">Science</option>
-        <option value="Language">Language</option>
-      </select>
-      <br /><br />
-
-      {/* Generate Notes */}
+      <br />
       <button onClick={generateNotes} disabled={loading}>
-        {loading ? "Generating Notes..." : "Generate Notes"}
+        Generate Notes
       </button>
-      <br /><br />
+      {loading && <div className="loading-text">Generating Notes...</div>}
 
-      {/* Notes Output */}
+      {/* ----- Notes Output ----- */}
       {result && (
         <>
-          <pre style={{
-            textAlign: "left",
-            margin: "0 auto",
-            maxWidth: "600px",
-            background: "#f9f9f9",
-            padding: "10px"
-          }}>
-            {result}
-          </pre>
+          <div className="notes-output" dangerouslySetInnerHTML={{ __html: result }}></div>
           <button onClick={() => downloadPDF()}>Download PDF</button>
         </>
       )}
 
       <hr />
 
-      {/* History Section */}
-      <h2>History</h2>
-
-      <input
-        placeholder="Search history..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-
-      <select
-        value={filterCategory}
-        onChange={(e) => setFilterCategory(e.target.value)}
-      >
-        <option value="">All Categories</option>
-        <option value="Programming">Programming</option>
-        <option value="Math">Math</option>
-        <option value="Science">Science</option>
-        <option value="Language">Language</option>
-      </select>
-
-      <ul style={{ listStyle: "none", padding: 0, maxWidth: "600px", margin: "20px auto" }}>
-        {filteredHistory.map((item) => (
-          <li
-            key={item._id}
-            style={{
-              background: "#f0f0f0",
-              marginBottom: "10px",
-              padding: "10px",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center"
-            }}
-          >
-            <span
-              style={{ cursor: "pointer" }}
-              onClick={() => handleHistoryClick(item.topic)}
-            >
-              <strong>{item.topic}</strong> [{item.category}]
-            </span>
-            <button
-              style={{ background: "red", color: "#fff", border: "none", padding: "5px 10px", cursor: "pointer" }}
-              onClick={() => deleteHistoryItem(item._id)}
-            >
-              Delete
-            </button>
-          </li>
-        ))}
-      </ul>
+      {/* ----- History Section ----- */}
+      <div className="history-section">
+        <h2>History</h2>
+        <input
+          placeholder="Search history..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <input
+          placeholder="Filter by category..."
+          value={filterCategory}
+          onChange={(e) => setFilterCategory(e.target.value)}
+        />
+        <ul className="history-list">
+          {filteredHistory.length === 0 ? (
+            <li style={{ color: "#999" }}>No history found</li>
+          ) : (
+            filteredHistory.map((item) => (
+              <li key={item._id} className="history-item">
+                <span
+                  onClick={() => handleHistoryClick(item.topic)}
+                  style={{ cursor: "pointer" }}
+                >
+                  <strong>{item.topic}</strong> [{item.category}]
+                </span>
+                <button
+                  className="delete-btn"
+                  onClick={() => deleteHistoryItem(item._id)}
+                >
+                  Delete
+                </button>
+              </li>
+            ))
+          )}
+        </ul>
+      </div>
 
       <hr />
 
-      {/* AI Code Generator */}
-      <h2>AI Code Generator</h2>
+      {/* ----- AI Code Generator ----- */}
+      <div className="code-generator">
+        <h2>AI Code Generator</h2>
+        <input
+          placeholder="Enter topic or description for code"
+          value={codeInput}
+          onChange={(e) => setCodeInput(e.target.value)}
+        />
+        <input
+          placeholder="Enter Language"
+          value={language}
+          onChange={(e) => setLanguage(e.target.value)}
+        />
+        <button onClick={generateCodeSnippet} disabled={codeLoading}>
+          Generate Code
+        </button>
+        {codeLoading && <div className="loading-text">Generating Code...</div>}
 
-      {/* New code input */}
-      <input
-        placeholder="Enter topic or description for code"
-        value={codeInput}
-        onChange={(e) => setCodeInput(e.target.value)}
-        style={{ width: "300px", marginRight: "10px" }}
-      />
-
-      <select value={language} onChange={(e) => setLanguage(e.target.value)}>
-        <option value="Python">Python</option>
-        <option value="C">C</option>
-        <option value="JavaScript">JavaScript</option>
-        <option value="Java">Java</option>
-      </select>
-
-      <button onClick={generateCodeSnippet} disabled={codeLoading}>
-        {codeLoading ? "Generating Code..." : "Generate Code"}
-      </button>
-
-      {/* Code Output */}
-      {codeSnippet && (
-        <pre style={{
-          textAlign: "left",
-          margin: "20px auto",
-          maxWidth: "600px",
-          background: "#f1f1f1",
-          padding: "10px"
-        }}>
-          {codeSnippet}
-        </pre>
-      )}
+        {codeSnippet && (
+          <div
+            className="code-output"
+            dangerouslySetInnerHTML={{ __html: codeSnippet }}
+          ></div>
+        )}
+      </div>
     </div>
   );
 }

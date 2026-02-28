@@ -60,8 +60,9 @@ router.post("/study/pdf", async (req, res) => {
 router.get("/history", async (req, res) => {
   try {
     const allHistory = await History.find().sort({ createdAt: -1 });
-    res.json(allHistory);
+    res.json(allHistory); // Send array of { _id, topic, notes, category, createdAt }
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: "History Error" });
   }
 });
@@ -69,9 +70,11 @@ router.get("/history", async (req, res) => {
 // ---------------- Delete History Item ----------------
 router.delete("/history/:id", async (req, res) => {
   try {
-    await History.findByIdAndDelete(req.params.id);
+    const deleted = await History.findByIdAndDelete(req.params.id);
+    if (!deleted) return res.status(404).json({ error: "Item not found" });
     res.json({ success: true });
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: "Delete History Error" });
   }
 });

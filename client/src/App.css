@@ -1,38 +1,156 @@
-.App {
+/* App.css */
+
+/* ----- Global ----- */
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background-color: #0d0d0d;
+  color: #e0e0e0;
+}
+
+.app-container {
   text-align: center;
+  padding: 50px 20px;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+/* ----- Inputs ----- */
+input {
+  padding: 10px 12px;
+  margin: 5px;
+  border-radius: 6px;
+  border: 1px solid #333;
+  background-color: #1a1a1a;
+  color: #e0e0e0;
+  outline: none;
+  transition: all 0.3s ease;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
+input:focus {
+  border-color: #00f0ff;
+  box-shadow: 0 0 8px #00f0ff;
 }
 
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
+/* ----- Buttons ----- */
+button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #00f0ff, #ff00ff);
+  color: #0d0d0d;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin: 5px;
+}
+
+button:hover {
+  box-shadow: 0 0 12px #00f0ff, 0 0 12px #ff00ff;
+  transform: translateY(-2px);
+}
+
+/* ----- Loading Text ----- */
+.loading-text {
+  margin-top: 10px;
+  color: #00f0ff;
+  font-weight: bold;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%, 50%, 100% { opacity: 1; }
+  25%, 75% { opacity: 0.3; }
+}
+
+/* ----- Notes Output ----- */
+.notes-output {
+  text-align: left;
+  margin: 20px auto;
+  max-width: 600px;
+  padding: 15px;
+  border-radius: 8px;
+  background-color: #1a1a1a;
+  font-family: 'Roboto Mono', monospace;
+  white-space: pre-wrap;
+  transition: all 0.5s ease;
+}
+
+/* Headings in notes */
+.notes-output h3 {
+  color: #00f0ff;
+  margin-bottom: 8px;
+}
+
+/* Paragraphs in notes */
+.notes-output p {
+  color: #e0e0e0;
+  margin: 4px 0;
+}
+
+/* ----- History ----- */
+.history-list {
+  list-style: none;
+  padding: 0;
+  max-width: 600px;
+  margin: 20px auto;
+}
+
+.history-item {
+  background-color: #1a1a1a;
+  margin-bottom: 10px;
+  padding: 10px;
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+  border-radius: 6px;
+  transition: all 0.3s ease;
 }
 
-.App-link {
-  color: #61dafb;
+.history-item:hover {
+  box-shadow: 0 0 10px #00f0ff;
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.delete-btn {
+  background-color: #ff0044;
+  color: #fff;
+  cursor: pointer;
+  border: none;
+  border-radius: 4px;
+  padding: 5px 10px;
+}
+
+.delete-btn:hover {
+  box-shadow: 0 0 8px #ff0044;
+  transform: translateY(-1px);
+}
+
+/* ----- Code Output ----- */
+.code-output {
+  text-align: left;
+  margin: 20px auto;
+  max-width: 600px;
+  padding: 15px;
+  border-radius: 8px;
+  background-color: #1a1a1a;
+  font-family: 'Roboto Mono', monospace;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  transition: all 0.5s ease;
+}
+
+/* Comments in code */
+.code-output .code-comment {
+  color: #8888ff;
+  font-style: italic;
+}
+
+/* Keywords in code */
+.code-output .code-keyword {
+  color: #00f0ff;
+  font-weight: bold;
+}
+
+/* Headings for code if needed */
+.code-output h3 {
+  color: #ff00ff;
+  margin-bottom: 6px;
 }
