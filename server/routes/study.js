@@ -10,9 +10,7 @@ router.post("/study", async (req, res) => {
 
     const response = await fetch("http://127.0.0.1:11434/api/generate", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "llama3",
         prompt: `Generate detailed beginner-friendly study notes on: ${topic}`,
@@ -27,18 +25,16 @@ router.post("/study", async (req, res) => {
     await newEntry.save();
 
     res.json({ result: notes });
-
   } catch (err) {
     console.log(err);
     res.status(500).json({ error: "AI Notes Error" });
   }
 });
 
-// ---------------- PDF ----------------
+// ---------------- PDF Generation ----------------
 router.post("/study/pdf", async (req, res) => {
   try {
     const { topic, notes } = req.body;
-
     const doc = new PDFDocument();
     const filename = `${topic.replace(/ /g, "_")}.pdf`;
 
@@ -50,7 +46,6 @@ router.post("/study/pdf", async (req, res) => {
     doc.moveDown();
     doc.fontSize(14).text(notes);
     doc.end();
-
   } catch (err) {
     res.status(500).json({ error: "PDF Error" });
   }
@@ -66,16 +61,24 @@ router.get("/history", async (req, res) => {
   }
 });
 
+// ---------------- Delete History Item ----------------
+router.delete("/history/:id", async (req, res) => {
+  try {
+    await History.findByIdAndDelete(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: "Delete History Error" });
+  }
+});
+
 // ---------------- AI Code Generation ----------------
 router.post("/study/code", async (req, res) => {
   try {
     const { topic, language } = req.body;
 
-    const response = await fetch("http://localhost:11434/api/generate", {
+    const response = await fetch("http://127.0.0.1:11434/api/generate", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "llama3",
         prompt: `Write ${language} code for: ${topic}`,
@@ -85,7 +88,6 @@ router.post("/study/code", async (req, res) => {
 
     const data = await response.json();
     res.json({ code: data.response });
-
   } catch (err) {
     console.log(err);
     res.status(500).json({ error: "Code Generation Error" });
