@@ -8,13 +8,13 @@ router.post("/study", async (req, res) => {
   try {
     const { topic, category } = req.body;
 
-    const response = await fetch("http://localhost:11434/api/generate", {
+    const response = await fetch("http://127.0.0.1:11434/api/generate", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: "deepseek-coder:6.7b",
+        model: "llama3",
         prompt: `Generate detailed beginner-friendly study notes on: ${topic}`,
         stream: false
       })
@@ -77,7 +77,7 @@ router.post("/study/code", async (req, res) => {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: "deepseek-coder:6.7b",
+        model: "llama3",
         prompt: `Write ${language} code for: ${topic}`,
         stream: false
       })
