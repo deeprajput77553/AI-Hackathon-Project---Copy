@@ -1,20 +1,28 @@
+// index.js
+require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
-require("dotenv").config();
-require("./db");
+const connectDB = require("./db");
 
+// Import your routes
 const studyRoute = require("./routes/study");
+const externalRoute = require("./routes/externalsource");
+const sourceRoute = require("./routes/source");
 
 const app = express();
 
-app.use(cors({
-  origin: "http://localhost:3000"
-}));
-
+// Middleware
+app.use(cors({ origin: "http://localhost:3000" }));
 app.use(express.json());
 
-app.use("/api", studyRoute);
+// Connect to MongoDB
+connectDB();
 
-app.listen(5000, () => {
-  console.log("Server Running on 5000");
-});
+// Routes
+app.use("/api", studyRoute);
+app.use("/api", externalRoute);
+app.use("/api", sourceRoute);
+
+// Start server
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(`🚀 Server Running on ${PORT}`));
