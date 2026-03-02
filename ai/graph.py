@@ -1,66 +1,51 @@
 from langgraph.graph import StateGraph, END
-from langchain_community.chat_models import ChatOllama
-from typing import TypedDict
 
-llm = ChatOllama(
-    model="mistral",
-    base_url="http://localhost:11434"
+from agents.classifier import classifier_node
+from agents.tool_selector import tool_selector_node
+from agents.tool_executor import tool_executor_node
+from agents.coder import coder_node
+from agents.teacher import teacher_node
+from agents.critic import critic_node
+from agents.refiner import refiner_node
+
+from utils.routes import main_router
+from schemas.state import AIState
+
+
+builder = StateGraph(AIState)
+
+# ===== Nodes =====
+builder.add_node("classifier", classifier_node)
+builder.add_node("tool_selector", tool_selector_node)
+builder.add_node("tool_executor", tool_executor_node)
+builder.add_node("teacher", teacher_node)
+builder.add_node("coder", coder_node)
+builder.add_node("critic", critic_node)
+builder.add_node("refiner", refiner_node)
+
+
+# ===== Entry Point =====
+builder.set_entry_point("classifier")
+
+# ===== Flow =====
+builder.add_edge("classifier", "tool_selector")
+
+builder.add_conditional_edges(
+    "tool_selector",
+    main_router,
+    {
+        "tool_executor": "tool_executor",
+        "teacher": "teacher",
+        "coder": "coder",
+    }
 )
 
-# ---------- STATE ----------
-class TeacherState(TypedDict):
-    topic: str
-    result: str
+builder.add_edge("teacher", "critic")
+builder.add_edge("coder", "critic")
 
-class CodeState(TypedDict):
-    topic: str
-    language: str
-    code: str
+builder.add_edge("critic", "refiner")
+builder.add_edge("refiner", END)
 
-# ---------- TEACHER NODE ----------
-def teacher_node(state: TeacherState):
+builder.add_edge("tool_executor", END)
 
-    prompt = f"""
-You are an expert teacher.
-
-Explain {state['topic']} in beginner friendly way.
-
-Give:
-Easy Explanation
-Learning Roadmap
-Real Life Example
-Summary
-"""
-
-    response = llm.invoke(prompt)
-    return {"result": response.content}
-
-# ---------- CODE NODE ----------
-def code_node(state: CodeState):
-
-    prompt = f"""
-You are an expert programmer.
-
-Write clean production ready {state['language']} code for:
-
-{state['topic']}
-
-Add comments.
-"""
-
-    response = llm.invoke(prompt)
-    return {"code": response.content}
-
-# ---------- GRAPH 1 (PREDICT) ----------
-teacher_builder = StateGraph(TeacherState)
-teacher_builder.add_node("teacher", teacher_node)
-teacher_builder.set_entry_point("teacher")
-teacher_builder.add_edge("teacher", END)
-teacher_graph = teacher_builder.compile()
-
-# ---------- GRAPH 2 (CODE) ----------
-code_builder = StateGraph(CodeState)
-code_builder.add_node("coder", code_node)
-code_builder.set_entry_point("coder")
-code_builder.add_edge("coder", END)
-code_graph = code_builder.compile()
+graph = builder.compile()

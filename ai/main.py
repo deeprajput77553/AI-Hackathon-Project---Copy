@@ -1,33 +1,23 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
-from graph import teacher_graph, code_graph
+from graph import graph
 
 app = FastAPI()
 
-class Data(BaseModel):
-    topic: str
+class Request(BaseModel):
+    input: str
+    language: str | None = None
 
-class CodeRequest(BaseModel):
-    topic: str
-    language: str
 
-# ---------- TEACHER API ----------
-@app.post("/predict")
-def predict(data: Data):
+@app.post("/chat")
+def chat(req: Request):
 
-    result = teacher_graph.invoke({
-        "topic": data.topic
-    })
-
-    return {"result": result["result"]}
-
-# ---------- CODE API ----------
-@app.post("/code")
-def generate_code(req: CodeRequest):
-
-    result = code_graph.invoke({
-        "topic": req.topic,
+    result = graph.invoke({
+        "input": req.input,
         "language": req.language
     })
 
-    return {"code": result["code"]}
+    return {
+        "response": result["response"],
+        "confidence": result.get("confidence", None)
+    }
